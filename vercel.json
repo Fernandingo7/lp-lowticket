@@ -7,6 +7,6 @@
     { "source": "/lista-de-espera", "destination": "/lista-de-espera/index.html" },
     { "source": "/vass", "destination": "/vass/index.html" },
     { "source": "/vtic", "destination": "/vtic/index.html" },
-    { "source": "/((?!obrigado|playbook-burnout-lp2|lista-de-espera|vass|vtic|assets).*)", "destination": "/index.html" }
+    { "source": "/((?!api|obrigado|playbook-burnout-lp2|lista-de-espera|vass|vtic|assets).*)", "destination": "/index.html" }
   ]
 }
