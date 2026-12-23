@@ -103,7 +103,7 @@ function listJoin(items) {
 }
 
 export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
-  const loginUrl = process.env.MOZART_LOGIN_URL || 'https://dash.ticto.com.br/signin?panel=customer'
+  const loginUrl = process.env.MOZART_LOGIN_URL || 'https://mozart-new.ticto.com.br'
   const products = PRODUCTS.filter((p) => productIds.includes(p.id))
   const isFollowUp = alreadySentIds.length > 0
   const first = firstName(name)
@@ -122,7 +122,7 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
 
   const preheader = isFollowUp
     ? 'Obrigado pela confiança de novo. Veja como acessar o novo conteúdo.'
-    : 'Uma mensagem minha com tudo o que você precisa para começar.'
+    : 'Seu acesso está liberado, mas falta 1 último passo para liberar o seu bônus.'
 
   const greeting = first ? `Olá, ${first}!` : 'Olá!'
 
@@ -134,6 +134,7 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
     : [
         `Aqui é o Felipe Scherer. Antes de tudo, quero te agradecer pela confiança e te dar as boas-vindas.`,
         `Eu sei como é a rotina de quem atua com acidente de trabalho e doença ocupacional: prazos apertados, perícias que definem o resultado do processo e pouco tempo para estudar. Preparei ${kindLabel} justamente para você levar o que funciona no meu escritório direto para os seus casos, sem precisar começar do zero.`,
+        `Mas antes de abrir o material, falta 1 último passo para liberar o seu bônus:`,
       ]
 
   const productRows = products
@@ -174,18 +175,30 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
     )
     .join('')
 
-  const whatsappBlock = isFollowUp
+  const bonusText =
+    'Como bônus exclusivo, você tem acesso à comunidade de alunos: um grupo restrito no WhatsApp com materiais estratégicos, áudios e conteúdos aprofundados sobre Acidente de Trabalho e Doença Ocupacional.'
+
+  const bonusBlock = isFollowUp
     ? ''
     : `
-          <tr><td style="padding:8px 36px 0;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.cardInner};border-radius:8px;">
-              <tr><td style="padding:24px 24px 26px;">
-                <div style="font-family:${SERIF};font-size:19px;line-height:1.4;color:${C.text};">Você não vai estudar sozinho(a).</div>
-                <p style="margin:10px 0 18px;font-family:${SANS};font-size:15px;line-height:1.65;color:${C.muted};">Criei um grupo no WhatsApp só para alunos. É por lá que eu compartilho novidades, conteúdos extras e os avisos importantes. Entre agora para não perder nada:</p>
-                <a href="${WHATSAPP_URL}" style="display:inline-block;background:${C.green};color:#ffffff;text-decoration:none;font-family:${SANS};font-weight:700;font-size:15px;padding:13px 24px;border-radius:6px;">Entrar no grupo de alunos</a>
-              </td></tr>
-            </table>
-          </td></tr>`
+        <tr><td style="padding:6px 36px 10px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid #b00000;border-radius:8px;">
+            <tr><td style="padding:22px 24px 24px;">
+              <div style="font-family:${SANS};font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ff6b5b;font-weight:700;">Sua inscrição ainda não está concluída</div>
+              <div style="font-family:${SERIF};font-size:21px;line-height:1.4;color:#ffffff;padding-top:8px;">Falta <span style="color:${C.copper};">1 último passo</span> para liberar o seu bônus</div>
+              <p style="margin:12px 0 0;font-family:${SANS};font-size:15px;line-height:1.65;color:${C.muted};">Como bônus exclusivo, você tem acesso à <strong style="color:${C.text};">comunidade de alunos</strong>: um grupo restrito no WhatsApp com materiais estratégicos, áudios e conteúdos aprofundados sobre Acidente de Trabalho e Doença Ocupacional.</p>
+              <p style="margin:10px 0 18px;font-family:${SANS};font-size:15px;line-height:1.65;color:${C.muted};">O bônus só fica liberado quando você entra no grupo. Toque no botão abaixo para entrar agora:</p>
+              <a href="${WHATSAPP_URL}" style="display:inline-block;background:${C.green};color:#ffffff;text-decoration:none;font-family:${SANS};font-weight:700;font-size:15px;padding:14px 26px;border-radius:6px;">Entrar na comunidade agora</a>
+            </td></tr>
+          </table>
+        </td></tr>`
+
+  const postScript = isFollowUp
+    ? ''
+    : `
+        <tr><td style="padding:0 36px 30px;font-family:${SANS};font-size:14px;line-height:1.65;color:${C.muted};">
+          <strong style="color:${C.text};">P.S.:</strong> se ainda não entrou na comunidade de alunos, não deixe o seu bônus para depois. <a href="${WHATSAPP_URL}" style="color:${C.copper};">Clique aqui para entrar no grupo</a>.
+        </td></tr>`
 
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -195,7 +208,6 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
 <meta name="color-scheme" content="dark">
 <meta name="supported-color-schemes" content="dark">
 <title>${escapeHtml(subject)}</title>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background:${C.bg};">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.bg};">${escapeHtml(preheader)}</div>
@@ -222,6 +234,7 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
           <p style="margin:0 0 14px;color:${C.text};font-weight:600;">${escapeHtml(greeting)}</p>
           ${introParas.map((t) => `<p style="margin:0 0 14px;">${escapeHtml(t)}</p>`).join('')}
         </td></tr>
+${bonusBlock}
 
         <tr><td style="padding:10px 36px 6px;">
           <div style="font-family:${SERIF};font-size:18px;color:#ffffff;padding-bottom:12px;">O que você adquiriu</div>
@@ -239,15 +252,15 @@ export function buildEmail({ name, email, productIds, alreadySentIds = [] }) {
           <a href="${escapeHtml(loginUrl)}" style="display:inline-block;background:${C.copper};color:${C.bg};text-decoration:none;font-family:${SANS};font-weight:700;font-size:16px;padding:15px 30px;border-radius:6px;">Acessar a área do aluno</a>
           <div style="font-family:${SANS};font-size:12px;color:${C.muted};padding-top:10px;">Login: ${escapeHtml(email)}</div>
         </td></tr>
-${whatsappBlock}
-        <tr><td style="padding:28px 36px 6px;font-family:${SANS};font-size:15px;line-height:1.7;color:${C.muted};">
+        <tr><td style="padding:4px 36px 6px;font-family:${SANS};font-size:15px;line-height:1.7;color:${C.muted};">
           <p style="margin:0 0 14px;">Se tiver qualquer dificuldade para entrar, é só responder este e-mail. Eu e minha equipe te ajudamos.</p>
           <p style="margin:0;">Bons estudos e boas vitórias,</p>
         </td></tr>
-        <tr><td style="padding:6px 36px 34px;">
+        <tr><td style="padding:6px 36px 26px;">
           <div style="font-family:${SERIF};font-size:20px;color:#ffffff;">Dr. Felipe Scherer</div>
           <div style="font-family:${SANS};font-size:13px;color:${C.copper};padding-top:2px;">Advogado e professor</div>
         </td></tr>
+${postScript}
 
         <tr><td style="border-top:1px solid ${C.line};padding:20px 36px 26px;font-family:${SANS};font-size:12px;line-height:1.6;color:#9c8577;" align="center">
           Você recebeu este e-mail porque realizou uma compra de um produto de ${escapeHtml(COMPANY.name)} pela plataforma Ticto.<br>
@@ -264,7 +277,16 @@ ${whatsappBlock}
   const text = `${greeting}
 
 ${introParas.join('\n\n')}
-
+${
+  isFollowUp
+    ? ''
+    : `
+SEU BÔNUS: COMUNIDADE DE ALUNOS
+${bonusText}
+O bônus só fica liberado quando você entra no grupo. Entre agora:
+${WHATSAPP_URL}
+`
+}
 O QUE VOCÊ ADQUIRIU
 ${products.map((p) => `- ${p.kind}: ${p.name}`).join('\n')}
 
@@ -273,21 +295,13 @@ ${steps.map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, '')}`).join('\n')}
 
 Área do aluno: ${loginUrl}
 Login: ${email}
-${
-  isFollowUp
-    ? ''
-    : `
-GRUPO DE ALUNOS NO WHATSAPP
-Criei um grupo só para alunos, onde compartilho novidades, conteúdos extras e os avisos importantes:
-${WHATSAPP_URL}
-`
-}
+
 Se tiver qualquer dificuldade para entrar, é só responder este e-mail. Eu e minha equipe te ajudamos.
 
 Bons estudos e boas vitórias,
 Dr. Felipe Scherer
 Advogado e professor
-
+${isFollowUp ? '' : `\nP.S.: se ainda não entrou na comunidade de alunos, não deixe o seu bônus para depois: ${WHATSAPP_URL}\n`}
 --
 Você recebeu este e-mail porque realizou uma compra de um produto de ${COMPANY.name} pela plataforma Ticto.
 ${COMPANY.name}
