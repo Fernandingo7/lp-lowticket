@@ -7,7 +7,7 @@ export const WHATSAPP_URL = 'https://chat.whatsapp.com/LTDihdf0CRVGZZdWPLBezD'
 
 // Tempo de espera após a ÚLTIMA compra do aluno antes de enviar o e-mail,
 // para juntar order bumps, upsells e compras em sequência num único envio.
-export const DEBOUNCE_SECONDS = Number(process.env.WELCOME_DELAY_SECONDS || 300)
+export const DEBOUNCE_SECONDS = Number(process.env.WELCOME_DELAY_SECONDS || 45)
 
 // Os dados do aluno ficam guardados por 30 dias (dedupe e histórico do que já foi enviado).
 const TTL_SECONDS = 60 * 60 * 24 * 30
